@@ -10,58 +10,132 @@ public class Matrix {
         double[][] M6 = {{3, -4, 5}, {-6, -7, -8}};
         double[][] M7 = {{11, -13, 12, 11}, {-2, 13, 9, 4}, {17, -4, 4, 12}, {21, 1, -19, -6}};
         double[][] M8 = {{1, 3, -2}, {-4, 7, 12}, {-8, -5, 20}};
-        double[][] t7 = transpose(M7);
-        // StdOut.println(M7);
-        StdOut.println(Arrays.deepToString(M7));
-        // StdOut.println(Arrays.deepToString(M7));
-        // StdOut.println();
-        // matPrint(transpose(M7));
-        // StdOut.println();
-        // matPrint(scalarMult(-3, M7));
-        // StdOut.println();
-        // matPrint(matAdd(M1, M2));
-        // StdOut.println();
-        // // check!
-        // matPrint(matMult(M1, M2));
-        // StdOut.println();
-        // matPrint(matMult(M3, M4));
-        // StdOut.println();
-        // matPrint(matMult(M4, M3));
-        // StdOut.println();
-        // matPrint(matMult(M5, M6));
-        // StdOut.println();
-        // matPrint(matMult(transpose(M3), transpose(M4)));
-        // StdOut.println();
-        // matPrint(matSubtr(matMult(M1, M2), scalarMult(3, matMult(M2, M1))));
-        // StdOut.println();
-        // matPrint(matMult(matMult(M4, M7), M3));
-        // StdOut.println();
-        // double[][] I1 = inverse(M1);
-        // matPrint(I1);
-        // StdOut.println();
-        // matPrint(matMult(I1, M1));
-        // StdOut.println();
-        // matPrint(matMult(M1, I1));
-        // StdOut.println();
-        // double[][] I7 = inverse(M7);
-        // matPrint(I7);
-        // StdOut.println();
-        // matPrint(matMult(I7, M7));
-        // StdOut.println();
-        // matPrint(matMult(M7, I7));
-        // StdOut.println();
-        // matPrint(inverse(M8));
+        
+        
+        double[][] M = {{1, 1, 1}, {1, 2, 2}, {1, 2, 3}};
+        double[][] I = inverse(M);
+        matPrint(I);
+        matPrint(matMult(M, identity(M)));
+        matPrint(matMult(M, I));
+
+        // next step
+        double[][] I1 = inverse(M1);
+        matPrint(I1);
+        StdOut.println();
+        matPrint(matMult(I1, M1));
+        StdOut.println();
+        matPrint(matMult(M1, I1));
+        StdOut.println();
+        double[][] I7 = inverse(M7);
+        matPrint(I7);
+        StdOut.println();
+        matPrint(matMult(I7, M7));
+        StdOut.println();
+        matPrint(matMult(M7, I7));
+        StdOut.println();
+        matPrint(inverse(M8));
 
     }
+
+    public static double[][] identity(int n) {
+        double[][] C = new double[n][n];
+        for (int i = 0; i < n; i++) {
+            C[i][i] = 1;
+        }
+        return C;
+    }
+    
+    public static double[][] identity(double[][] A) {
+        double[][] C = new double[A.length][A[0].length];
+        for (int i = 0; i < A.length; i++) {
+            C[i][i] = 1;
+        }
+        return C;
+    }
+    
+    public static void lowerZeros(double[][] C, double[][] I) {
+        double cancel = 0.0;
+        for (int pivot = 0; pivot < C.length-1; pivot++) {
+            
+            for (int i = pivot+1; i < C.length; i++) {
+                cancel = -(C[i][pivot] / C[pivot][pivot]);
+                
+                for (int j = 0; j < C.length; j++) {
+                    C[i][j] += cancel * C[pivot][j];
+                
+                    I[i][j] += cancel * I[pivot][j];
+                }
+            }
+        }
+    }
+    
+    public static void upperZeros(double[][] C, double[][] I) {
+        double cancel = 0.0;
+        for (int pivot = C.length-1; pivot > 0; pivot--) {
+            
+            for (int i = pivot-1; i >= 0; i--) {
+                cancel = -(C[i][pivot] / C[pivot][pivot]);
+
+                for (int j = C.length-1; j >= 0; j--) {
+                    C[i][j] += cancel * C[pivot][j];
+
+                    I[i][j] += cancel * I[pivot][j];
+                }
+            }
+        }
+    }
+    
+    public static void diaganolOnes(double[][] C, double[][] I) {
+        for (int pivot = 0; pivot < C.length; pivot++) {
+            double n = (1 / C[pivot][pivot]);
+            scalarMult(n, C[pivot]);
+        }
+    }
+    
+    public static double[][] inverse(double[][] A) {
+        double[][] C = new double[A.length][A.length];
+        double[][] Inv = identity(A.length);
+        
+        C = copy(A);
+        
+        lowerZeros(C, Inv);
+        // matPrint(C);
+        // matPrint(Inv);
+
+        upperZeros(C, Inv);
+
+        // matPrint(C);
+        // matPrint(Inv);
+
+        diaganolOnes(C, Inv);
+
+        // matPrint(C);
+        // matPrint(Inv);
+        
+        // matPrint(C);
+        // matPrint(Inv);
+        return Inv;
+    }
+    
+    public static double[][] copy(double[][] A) {
+        double[][] C = new double[A.length][A.length];
+        for (int i = 0; i < A.length; i++) {
+            for (int j = 0; j < A[i].length; j++) {
+                C[i][j] = A[i][j];
+            }
+        }
+        return C;
+    }
+    
     
     public static double[][] matMult(double[][] A, double[][] B) {
         double[][] C = new double[A.length][B[0].length];
-        if ((A.length != B.length) || (A[0].length != B[0].length)) return null;
+        if (A[0].length != B.length) return null;
         
         for (int i = 0; i < C.length; i++) {
             for (int j = 0; j < C[i].length; j++) {
-                for (int n = 0; n < A.length; n++) {
-                    C[i][j] = A[i][n] * B[n][j];
+                for (int n = 0; n < A[0].length; n++) {
+                    C[i][j] += A[i][n] * B[n][j];
                 }
             }
         }
@@ -69,39 +143,36 @@ public class Matrix {
     }
     
     public static double[][] transpose(double[][] A) {
-        System.out.println(Arrays.deepToString(A));
+        // System.out.println(Arrays.deepToString(A));
         double[][] C = new double[A[0].length][A.length];
         for (int i = 0; i < A.length; i++) {
             for (int j = 0; j < A[i].length; j++) {
                 C[j][i] = A[i][j];
             }
         }
-        System.out.println(Arrays.deepToString(C));
+        // System.out.println(Arrays.deepToString(C));
         return C;
     }
     
     
     public static void matPrint(double[][] A) {
-        if (A == null) StdOut.println(null);
-        for (int i = 0; i < A.length; i++) {
-            StdOut.println(Arrays.toString(A[i]));
+        if (A == null)
+            StdOut.println(null);
+        else {
+            for (int i = 0; i < A.length; i++) {
+                for (int j = 0; j < A[0].length; j++) {
+                    StdOut.print(round(A[i][j], 4));
+                    StdOut.print(" ");
+                }
+                StdOut.println(" ");
+            }
+            StdOut.println();
         }
-        StdOut.println();
     }
     
     // public static void matPrint(double[] A) {
     //     StdOut.println(Arrays.toString(A));
     // }
-    
-    public static double[][] scalarMult(double[][] A, int n) {
-        double[][] C = new double[A.length][A[0].length];
-        for (int i = 0; i < C.length; i++) {
-            for (int j = 0; j < C[i].length; j++) {
-                C[i][j] = n * A[i][j];
-            }
-        }
-        return C;
-    }
     
     public static double[][] scalarMult(int n, double[][] A) {
         double[][] C = new double[A.length][A[0].length];
@@ -113,21 +184,31 @@ public class Matrix {
         return C;
     }
     
-    // public static double[] scalarMult(double[] A, int n) {
-    //     double[] C = new double[A.length];
-    //     for (int i = 0; i < C.length; i++) {
-    //         C[i] = A[i] * n;
-    //     }
-    //     return C;
-    // }
+    public static double[][] scalarMult(double n, double[][] A) {
+        double[][] C = new double[A.length][A[0].length];
+        for (int i = 0; i < C.length; i++) {
+            for (int j = 0; j < C[i].length; j++) {
+                C[i][j] = n * A[i][j];
+            }
+        }
+        return C;
+    }
     
-    // public static double[] scalarMult(int n, double[] A) {
-    //     double[] C = new double[A.length];
-    //     for (int i = 0; i < C.length; i++) {
-    //         C[i] = A[i] * n;
-    //     }
-    //     return C;
-    // }
+    public static double[] scalarMult(int n, double[] A) {
+        double[] C = new double[A.length];
+        for (int i = 0; i < C.length; i++) {
+            C[i] = A[i] * n;
+        }
+        return C;
+    }
+    
+    public static double[] scalarMult(double n, double[] A) {
+        double[] C = new double[A.length];
+        for (int i = 0; i < C.length; i++) {
+            C[i] = A[i] * n;
+        }
+        return C;
+    }
     
     public static double[][] matAdd(double[][] A, double[][] B) {
         // StdOut.print(B[0].length);
@@ -155,11 +236,38 @@ public class Matrix {
     // }
     
     public static double[][] matSubtr(double[][] A, double[][] B) {
-        return matAdd(A, (scalarMult(B, -1)));
+        return matAdd(A, (scalarMult(-1, B)));
     }
     
     // public static double[] matSubtr(double[] A, double[] B) {
     //     return matAdd(A, (scalarMult(B, -1)));
     // }
+
+    public static boolean isIdentity(double[][] A) {
+        int n = A.length;
+        double TOLERANCE = 0.000001;
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (i == j) {
+                    if (Math.abs(A[i][j] - 1.0) > TOLERANCE) return false;
+                }
+                if (i != j) {
+                    if (Math.abs(A[i][j]) > TOLERANCE) return false;
+                }
+            }
+        }
+        return true;
+    }
+    public static double round(double value, int places) {
+        // from Stack Overflow
+        // stackoverflow.com/questions/2808535/round-a-double-to-n-decimal-places
+        if (places < 0) throw new IllegalArgumentException();
+        long factor = (long) Math.pow(10, places);
+        value = value * factor;
+        long tmp = Math.round(value);
+        return (double) tmp / factor;
+    }
+
+
     
 }
