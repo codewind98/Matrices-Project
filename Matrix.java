@@ -12,11 +12,11 @@ public class Matrix {
         double[][] M8 = {{1, 3, -2}, {-4, 7, 12}, {-8, -5, 20}};
         
         
-        double[][] M = {{1, 1, 1}, {1, 2, 2}, {1, 2, 3}};
-        double[][] I = inverse(M);
-        matPrint(I);
-        matPrint(matMult(M, identity(M)));
-        matPrint(matMult(M, I));
+        // double[][] M = {{1, 1, 1}, {1, 2, 2}, {1, 2, 3}};
+        // double[][] I = inverse(M);
+        // matPrint(I);
+        // matPrint(matMult(M, identity(M)));
+        // matPrint(matMult(M, I));
 
         // next step
         double[][] I1 = inverse(M1);
@@ -37,6 +37,14 @@ public class Matrix {
 
     }
 
+    public static double[][] rowSwapId(int n, int i, int j) {
+        double[][] Id = identity(n);
+        double[] transit = Id[i];
+        Id[i] = Id[j];
+        Id[j] = transit;
+        return Id;
+    }
+
     public static double[][] identity(int n) {
         double[][] C = new double[n][n];
         for (int i = 0; i < n; i++) {
@@ -54,9 +62,28 @@ public class Matrix {
     }
     
     public static void lowerZeros(double[][] C, double[][] I) {
+
         double cancel = 0.0;
         for (int pivot = 0; pivot < C.length-1; pivot++) {
-            
+            if (C[pivot][pivot] <= 0.00000000001) {
+                int swap = -1;
+                int k;
+                for (k = pivot + 1; k < C.length; k++) {
+                    if (!(k <= 0.000000000001)) {
+                        swap = k;
+                        break;
+                    }
+                }
+                if (k != swap) C = null;
+                else {
+                    double[] transit = C[pivot];
+                    double[] itransit = I[pivot];
+                    C[pivot] = C[swap];
+                    C[swap] = transit;
+                    I[pivot] = I[swap];
+                    I[swap] = itransit;
+                }
+            }
             for (int i = pivot+1; i < C.length; i++) {
                 cancel = -(C[i][pivot] / C[pivot][pivot]);
                 
@@ -87,8 +114,9 @@ public class Matrix {
     
     public static void diaganolOnes(double[][] C, double[][] I) {
         for (int pivot = 0; pivot < C.length; pivot++) {
-            double n = (1 / C[pivot][pivot]);
-            scalarMult(n, C[pivot]);
+            double n = (1.0 / C[pivot][pivot]);
+            C[pivot] = scalarMult(n, C[pivot]);
+            I[pivot] = scalarMult(n, I[pivot]);
         }
     }
     
@@ -99,18 +127,21 @@ public class Matrix {
         C = copy(A);
         
         lowerZeros(C, Inv);
+        StdOut.println("lower zeros");
         // matPrint(C);
         // matPrint(Inv);
-
+        if (C == null) return null;
         upperZeros(C, Inv);
+        StdOut.println("upper zeros");
 
         // matPrint(C);
         // matPrint(Inv);
 
         diaganolOnes(C, Inv);
+        StdOut.println("diagaol ones");
 
-        // matPrint(C);
-        // matPrint(Inv);
+        matPrint(C);
+        matPrint(Inv);
         
         // matPrint(C);
         // matPrint(Inv);
