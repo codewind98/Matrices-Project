@@ -19,22 +19,34 @@ public class Matrix {
         // matPrint(matMult(M, I));
 
         // next step
-        double[][] I1 = inverse(M1);
-        matPrint(I1);
-        StdOut.println();
-        matPrint(matMult(I1, M1));
-        StdOut.println();
-        matPrint(matMult(M1, I1));
-        StdOut.println();
-        double[][] I7 = inverse(M7);
-        matPrint(I7);
-        StdOut.println();
-        matPrint(matMult(I7, M7));
-        StdOut.println();
-        matPrint(matMult(M7, I7));
-        StdOut.println();
+        // double[][] I1 = inverse(M1);
+        // matPrint(I1);
+        // StdOut.println();
+        // matPrint(matMult(I1, M1));
+        // StdOut.println();
+        // matPrint(matMult(M1, I1));
+        // StdOut.println();
+        // double[][] I7 = inverse(M7);
+        // matPrint(I7);
+        // StdOut.println();
+        // matPrint(matMult(I7, M7));
+        // StdOut.println();
+        // matPrint(matMult(M7, I7));
+        // StdOut.println();
         matPrint(inverse(M8));
 
+
+        // system of equations
+        // a + 2b - 2c = -15
+        // wa + b - 5c = 21
+        // a - 4b +c = 19
+        // coeffs = {}
+            // {1 2 -2}
+            // {2 1 -5}
+            // {1 -4 1}
+        // constants = {{-15} {-21} {18}}
+        // variables = {{a} {b} {c}}
+        // variables = inverseConstants * constants
     }
 
     public static double[][] rowSwapId(int n, int i, int j) {
@@ -61,29 +73,14 @@ public class Matrix {
         return C;
     }
     
-    public static void lowerZeros(double[][] C, double[][] I) {
-
+    public static double[][] lowerZeros(double[][] C, double[][] I) {
         double cancel = 0.0;
         for (int pivot = 0; pivot < C.length-1; pivot++) {
-            if (C[pivot][pivot] <= 0.00000000001) {
-                int swap = -1;
-                int k;
-                for (k = pivot + 1; k < C.length; k++) {
-                    if (!(k <= 0.000000000001)) {
-                        swap = k;
-                        break;
-                    }
-                }
-                if (k != swap) C = null;
-                else {
-                    double[] transit = C[pivot];
-                    double[] itransit = I[pivot];
-                    C[pivot] = C[swap];
-                    C[swap] = transit;
-                    I[pivot] = I[swap];
-                    I[swap] = itransit;
-                }
+            if (inverseCheck(pivot, C, I)) {
+                StdOut.println("Break");
+                return null;
             }
+
             for (int i = pivot+1; i < C.length; i++) {
                 cancel = -(C[i][pivot] / C[pivot][pivot]);
                 
@@ -94,6 +91,8 @@ public class Matrix {
                 }
             }
         }
+        double[][] x = new double[2][3];
+        return x;
     }
     
     public static void upperZeros(double[][] C, double[][] I) {
@@ -120,31 +119,48 @@ public class Matrix {
         }
     }
     
+    public static boolean inverseCheck(int pivot, double[][] C, double[][] Inv) {
+        // for (int pivot = 0; pivot < C.length-1; pivot++) {
+        // StdOut.print("Hello?");
+        if (C[pivot][pivot] < 0.000000001) {
+            if (pivot == C.length) return false;
+            int swap = -1;
+            int k;
+            for (k = pivot + 1; k < C.length; k++) {
+                if (C[k][pivot] > 0.0000000001) {
+                    swap = k;
+                    break;
+                }
+            }
+            if (k != swap) return false;
+            
+            else {
+                // StdOut.print("swap");
+                double[] transit = C[pivot];
+                double[] itransit = Inv[pivot];
+                C[pivot] = C[swap];
+                C[swap] = transit;
+                Inv[pivot] = Inv[swap];
+                Inv[swap] = itransit;
+            }
+        }
+        return true;
+    }
+
     public static double[][] inverse(double[][] A) {
         double[][] C = new double[A.length][A.length];
         double[][] Inv = identity(A.length);
         
         C = copy(A);
-        
-        lowerZeros(C, Inv);
-        StdOut.println("lower zeros");
-        // matPrint(C);
-        // matPrint(Inv);
-        if (C == null) return null;
-        upperZeros(C, Inv);
-        StdOut.println("upper zeros");
 
-        // matPrint(C);
-        // matPrint(Inv);
+        double[][] x = lowerZeros(C, Inv);
+        if (x == null) return null;
+
+        upperZeros(C, Inv);
 
         diaganolOnes(C, Inv);
         StdOut.println("diagaol ones");
 
-        matPrint(C);
-        matPrint(Inv);
-        
-        // matPrint(C);
-        // matPrint(Inv);
         return Inv;
     }
     
