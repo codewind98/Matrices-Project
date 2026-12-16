@@ -77,7 +77,6 @@ public class Matrix {
         double cancel = 0.0;
         for (int pivot = 0; pivot < C.length-1; pivot++) {
             if (inverseCheck(pivot, C, I)) {
-                StdOut.println("Break");
                 return null;
             }
 
